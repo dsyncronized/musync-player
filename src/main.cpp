@@ -1,10 +1,9 @@
-#include "interface/menu/menu.h"
 #include "oled/oled.h"
 #include "rotary/rotary.h"
+#include "interface/screenController.h"
 #include <Adafruit_GFX.h>
 #include <Arduino.h>
 
-int layer = 0;
 
 void setup() {
   initializeOLED();
@@ -24,15 +23,6 @@ void loop() {
     Serial.println(counter);
     lastCounter = counter;
   }
-
-  const char *menu_a[3] = {
-      "Settings",
-      "wowie",
-      "wowie",
-  };
-
-  if (layer == 0 && buttonPressed == 1) {
-    layer = 1;
-    printArray(menu_a, 2);
-  }
+  screenHandler();
+  renderScreen();
 }
