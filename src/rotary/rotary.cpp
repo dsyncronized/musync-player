@@ -5,7 +5,13 @@
 #include "rotary.h"
 #include "config/config.h"
 #include <Arduino.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/timers.h>
 #include <stdint.h>
+
+TimerHandle_t buttonHoldTimerHandle;
+void longPressCallback(TimerHandle_t timer);
+void doublePressCallback(TimerHandle_t timer);
 
 static unsigned long _lastIncReadTime = micros();
 static unsigned long _lastDecReadTime = micros();
@@ -13,7 +19,21 @@ static unsigned long _pauseLength = 25000UL;
 static int _fastIncrement = 4;
 
 volatile int counter = 0;
-volatile bool buttonPressed = 0;
+int pressCount = 0;
+volatile bool buttonActive = false;
+
+volatile bool buttonLongPress = false;
+volatile bool buttonShortPress = false;
+volatile bool buttonTriplePress = false;
+
+static unsigned long longPressTime = 250;
+static unsigned long doublePressTime = 250;
+
+volatile bool longPressTriggered = false;
+volatile bool buttonDoublePress = false;
+volatile bool waitingForDoublePress = false;
+
+TimerHandle_t doublePressTimerHandle;
 
 void initializeRotaryEncoder() {
   pinMode(encoder0PinA, INPUT_PULLUP);
@@ -23,6 +43,13 @@ void initializeRotaryEncoder() {
 
   pinMode(encoder0Switch, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(encoder0Switch), readSwitch, CHANGE);
+
+  buttonHoldTimerHandle =
+      xTimerCreate("LongPress", pdMS_TO_TICKS(longPressTime), pdFALSE, NULL,
+                   longPressCallback);
+  doublePressTimerHandle =
+      xTimerCreate("DoublePress", pdMS_TO_TICKS(doublePressTime), pdFALSE, NULL,
+                   doublePressCallback);
 }
 
 void readEncoder() {
@@ -58,7 +85,55 @@ void readEncoder() {
   }
 }
 
-void readSwitch() {
-  buttonPressed = !digitalRead(encoder0Switch);
-  Serial.println(buttonPressed);
+void longPressCallback(TimerHandle_t) {
+  if (buttonActive && !longPressTriggered) {
+    buttonLongPress = true;
+    longPressTriggered = true;
+  }
+}
+
+void doublePressCallback(TimerHandle_t) {
+  if (waitingForDoublePress) {
+    if (pressCount == 1) {
+      buttonShortPress = true;
+    } else if (pressCount == 2) {
+      buttonDoublePress = true;
+    } else if (pressCount == 3) {
+      buttonTriplePress = true;
+    }
+
+    pressCount = 0;
+    waitingForDoublePress = false;
+  }
+}
+
+void IRAM_ATTR readSwitch() {
+  BaseType_t higherPriorityTaskWoken = pdFALSE;
+
+  if (digitalRead(encoder0Switch) == LOW) {
+    if (!buttonActive) {
+      buttonActive = true;
+      buttonLongPress = false;
+      longPressTriggered = false;
+      xTimerStartFromISR(buttonHoldTimerHandle, &higherPriorityTaskWoken);
+    }
+  } else {
+    if (buttonActive) {
+      if (!longPressTriggered) {
+        pressCount++;
+        waitingForDoublePress = true;
+        xTimerStopFromISR(doublePressTimerHandle, &higherPriorityTaskWoken);
+        xTimerStartFromISR(doublePressTimerHandle, &higherPriorityTaskWoken);
+      }
+
+      buttonActive = false;
+      buttonLongPress = false;
+      longPressTriggered = false;
+      xTimerStopFromISR(buttonHoldTimerHandle, &higherPriorityTaskWoken);
+    }
+  }
+
+  if (higherPriorityTaskWoken) {
+    portYIELD_FROM_ISR();
+  }
 }
