@@ -17,12 +17,6 @@ void setup() {
 }
 
 void loop() {
-  static int lastCounter = 0;
-
-  if (counter != lastCounter) {
-    Serial.println(counter);
-    lastCounter = counter;
-  }
   screenHandler();
   renderScreen();
 }

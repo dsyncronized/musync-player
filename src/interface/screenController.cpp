@@ -1,6 +1,5 @@
 #include "screenController.h"
 #include "oled/oled.h"
-#include "rotary/rotary.h"
 #include "screens/mainMenu/mainMenu.h"
 #include "screens/playingNow/playingNow.h"
 #include "screens/settings/settings.h"

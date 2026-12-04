@@ -5,6 +5,7 @@
 #include "rotary.h"
 #include "config/config.h"
 #include <Arduino.h>
+#include <cstdint>
 #include <freertos/FreeRTOS.h>
 #include <freertos/timers.h>
 #include <stdint.h>
@@ -18,7 +19,7 @@ static unsigned long _lastDecReadTime = micros();
 static unsigned long _pauseLength = 25000UL;
 static int _fastIncrement = 4;
 
-volatile int counter = 0;
+volatile int16_t rotaryDelta = 0;
 int pressCount = 0;
 volatile bool buttonActive = false;
 
@@ -27,7 +28,7 @@ volatile bool buttonShortPress = false;
 volatile bool buttonTriplePress = false;
 
 static unsigned long longPressTime = 250;
-static unsigned long doublePressTime = 250;
+static unsigned long doublePressTime = 150;
 
 volatile bool longPressTriggered = false;
 volatile bool buttonDoublePress = false;
@@ -72,7 +73,7 @@ void readEncoder() {
       changevalue = _fastIncrement * changevalue;
     }
     _lastIncReadTime = micros();
-    counter = counter + changevalue;
+    rotaryDelta = rotaryDelta + changevalue;
     encval = 0;
   } else if (encval < -3) {
     int changevalue = -1;
@@ -80,7 +81,7 @@ void readEncoder() {
       changevalue = _fastIncrement * changevalue;
     }
     _lastDecReadTime = micros();
-    counter = counter + changevalue;
+    rotaryDelta = rotaryDelta + changevalue;
     encval = 0;
   }
 }
@@ -115,6 +116,11 @@ void IRAM_ATTR readSwitch() {
       buttonActive = true;
       buttonLongPress = false;
       longPressTriggered = false;
+
+      if (waitingForDoublePress) {
+        xTimerStopFromISR(doublePressTimerHandle, &higherPriorityTaskWoken);
+      }
+
       xTimerStartFromISR(buttonHoldTimerHandle, &higherPriorityTaskWoken);
     }
   } else {
