@@ -68,4 +68,5 @@ vcpkg_installed/
 Testing/
 test/
 .cache/
+.ccls-cache/
 .clangd
