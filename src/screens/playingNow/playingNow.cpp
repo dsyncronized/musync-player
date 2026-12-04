@@ -1,8 +1,11 @@
-#include "Adafruit_SSD1306.h"
+#include "playingNow.h"
+
 #include "interface/playingNowHelper.h"
 #include "interface/screenController.h"
 #include "oled/oled.h"
 #include "rotary/rotary.h"
+
+#include <Adafruit_SSD1306.h>
 
 void renderPlayingNow(String trackTitle,
                       unsigned long elapsedPlaybackMilliseconds,

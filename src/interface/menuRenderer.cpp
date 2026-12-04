@@ -1,4 +1,5 @@
 #include "menuRenderer.h"
+
 #include "oled/oled.h"
 
 String getOptionValue(const MenuEntry &entry) {

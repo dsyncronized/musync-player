@@ -1,8 +1,10 @@
 #include "screenController.h"
+
 #include "oled/oled.h"
 #include "screens/mainMenu/mainMenu.h"
 #include "screens/playingNow/playingNow.h"
 #include "screens/settings/settings.h"
+
 #include <Arduino.h>
 #include <cmath>
 #include <vector>
