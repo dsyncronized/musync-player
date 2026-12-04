@@ -1,25 +1,45 @@
-#include "interface/screenController.h"
-#include "interface/menu/menu.h"
-#include "interface/playingNow/playingNow.h"
+#include "screenController.h"
 #include "oled/oled.h"
 #include "rotary/rotary.h"
+#include "screens/mainMenu/mainMenu.h"
+#include "screens/playingNow/playingNow.h"
+#include "screens/settings/settings.h"
 #include <Arduino.h>
+#include <cmath>
 #include <vector>
 
 bool screenRefresh = true;
 
-const char *mainMenu[3] = {
-    "Settings",
-    "wowie",
-    "wowie",
-};
+std::vector<Screens::Screen> screenStack = {Screens::POWER_MENU,
+                                            Screens::PLAYING_NOW};
 
-std::vector<Screen> screenStack = {POWER_MENU, PLAYING_NOW};
-Screen currentScreen = screenStack.back();
+ScreenState currentScreen{screenStack.back(), -1, 0, 0, false};
 
-void pushScreen(Screen screen) {
+void initializeScreen(Screens::Screen screen) {
+  switch (screen) {
+  case Screens::MAIN_MENU:
+    initializeMainMenu();
+    break;
+
+  case Screens::SETTINGS:
+    initializeSettingsMenu();
+    break;
+
+  case Screens::PLAYING_NOW:
+    // initializePlayingNow();
+    break;
+
+  default:
+    break;
+  }
+}
+
+void pushScreen(Screens::Screen screen) {
   screenStack.push_back(screen);
-  currentScreen = screenStack.back();
+  currentScreen.screen = screen;
+
+  initializeScreen(screen);
+  screenRefresh = true;
 }
 
 void previousScreen() {
@@ -27,21 +47,23 @@ void previousScreen() {
     return;
 
   screenStack.pop_back();
-  currentScreen = screenStack.back();
+  currentScreen.screen = screenStack.back();
+
+  initializeScreen(currentScreen.screen);
+  screenRefresh = true;
 }
 
 void screenHandler() {
-  switch (currentScreen) {
+  switch (currentScreen.screen) {
 
-  case PLAYING_NOW:
+  case Screens::PLAYING_NOW:
     handlePlayingNow();
     break;
-  case MAIN_MENU:
+  case Screens::MAIN_MENU:
     handleMainMenu();
     break;
-
-  case POWER_MENU:
-    handlePowerMenu();
+  case Screens::SETTINGS:
+    handleSettingsMenu();
     break;
   }
 }
@@ -54,20 +76,24 @@ void renderScreen() {
 
   display.clearDisplay();
 
-  switch (currentScreen) {
-  case POWER_MENU:
+  switch (currentScreen.screen) {
+  case Screens::POWER_MENU:
     display.clearDisplay();
     display.setCursor(0, 0);
     display.println("power menu");
     display.display();
     break;
 
-  case PLAYING_NOW:
-    renderPlayingNow("aria math", 300000, 500000);
+  case Screens::PLAYING_NOW:
+    renderPlayingNow("ありがとう", 300000, 500000);
     break;
 
-  case MAIN_MENU:
-    printArray(mainMenu, 2);
+  case Screens::MAIN_MENU:
+    renderMainMenu();
+    break;
+
+  case Screens::SETTINGS:
+    renderSettingsMenu();
     break;
     /*
       case QUEUE:
