@@ -106,3 +106,20 @@ void renderScreen() {
   }
   display.display();
 }
+
+int getPercentagePixelWidth(float percentage) {
+  return round((oled0ScreenWidth * percentage / 100));
+}
+
+int getPercentagePixelHeight(float percentage) {
+  return round((oled0ScreenHeight * percentage / 100));
+}
+
+uint16_t getTextHeight() {
+  int16_t x1, y1;
+  uint16_t w, h;
+
+  display.getTextBounds("getTextHeight", 0, 0, &x1, &y1, &w, &h);
+
+  return h;
+}

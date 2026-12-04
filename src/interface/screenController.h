@@ -16,3 +16,6 @@ void screenHandler();
 void renderScreen();
 void pushScreen(Screen screen);
 void previousScreen();
+int getPercentagePixelWidth(float percentage);
+int getPercentagePixelHeight(float percentage);
+uint16_t getTextHeight();

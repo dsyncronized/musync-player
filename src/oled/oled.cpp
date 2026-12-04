@@ -3,8 +3,7 @@
 #include <Adafruit_SSD1306.h>
 #include <Wire.h>
 
-Adafruit_SSD1306 display(oled0ScreenWidth, oled0ScreenHeight, &Wire,
-                         OLED_RESET);
+Display display(oled0ScreenWidth, oled0ScreenHeight, &Wire, OLED_RESET);
 
 void initializeOLED() {
   Wire.begin(oled0PinSDA, oled0PinSCL);
@@ -19,4 +18,16 @@ void initializeOLED() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.display();
+}
+
+void drawRightAligned(const char *text, int y, int margin) {
+  int16_t x1, y1;
+  uint16_t textWidth, textHeight;
+
+  textWidth = display.getTextWidth(text);
+
+  int x = oled0ScreenWidth - (x1 + textWidth) - margin;
+
+  display.setCursor(x, y);
+  display.print(text);
 }
