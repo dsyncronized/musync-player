@@ -1,4 +1,5 @@
 #pragma once
+#include "display/display.h"
 #include "screenController.h"
 #include <Arduino.h>
 
@@ -9,6 +10,9 @@ struct MenuEntry {
   Screens::Screen destination = Screens::NONE;
 
   OptionType optionType = OptionType::NONE;
+
+  // label scrolling
+  Display::ScrollData labelScroll;
 
   // numeric range
   int value = 0;
@@ -22,7 +26,7 @@ struct MenuEntry {
   int selectedOption = 0;
 };
 
-void printMenu(const MenuEntry a[], int size);
+void printMenu(MenuEntry a[], int size);
 void printHeader(const String label);
 
 const float menuIndent = 5;

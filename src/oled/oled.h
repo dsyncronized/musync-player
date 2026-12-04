@@ -1,3 +1,5 @@
+#pragma once
+
 #include "display/display.h"
 #include <Adafruit_SSD1306.h>
 #include <stdint.h>

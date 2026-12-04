@@ -33,7 +33,7 @@ void printHeader(String label) {
   display.drawRect(0, textHeight - 1, oled0ScreenWidth, 1, SSD1306_WHITE);
 }
 
-void printMenu(const MenuEntry a[], int size) {
+void printMenu(MenuEntry a[], int size) {
   int indent = getPercentagePixelWidth(menuIndent);
   int selectedIndent = getPercentagePixelWidth(menuIndent + highlightedIndent);
   uint16_t fontHeight = getTextHeight();
@@ -51,13 +51,26 @@ void printMenu(const MenuEntry a[], int size) {
       display.fillRect(0, y - selectionOffsetY, display.width(), spacing,
                        SSD1306_WHITE);
     }
+
     display.setTextColor(focused ? SSD1306_BLACK : SSD1306_WHITE);
-    display.setCursor(focused ? selectedIndent : indent, y);
+
+    int labelX = focused ? selectedIndent : indent;
 
     if (focused) {
+      display.setCursor(labelX, y);
       display.print("> ");
+
+      labelX += display.getTextWidth("> ");
     }
-    display.print(a[i].label);
+
+    if (focused) {
+      display.renderScrollingText(String(a[i].label), a[i].labelScroll, labelX,
+                                  y, oled0ScreenWidth - labelX);
+    } else {
+      display.setCursor(labelX, y);
+      display.print(a[i].label);
+    }
+
     String value = getOptionValue(a[i]);
 
     if (value.length() > 0) {

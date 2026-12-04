@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <iterator>
 
-MenuEntry const mainMenu[] = {
+MenuEntry mainMenu[] = {
     {.label = "Back"},
     {.label = "Queue", .destination = Screens::QUEUE},
     {.label = "Playlists", .destination = Screens::PLAYLISTS},

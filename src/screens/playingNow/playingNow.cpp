@@ -1,18 +1,19 @@
 #include "Adafruit_SSD1306.h"
+#include "interface/playingNowHelper.h"
 #include "interface/screenController.h"
 #include "oled/oled.h"
 #include "rotary/rotary.h"
 
-void renderPlayingNow(String trackName,
-                      unsigned long elapsedPlaybackMiliseconds,
-                      unsigned long totalTrackMiliseconds) {
-  display.setFont(u8g2_font_unifont_t_japanese1);
+void renderPlayingNow(String trackTitle,
+                      unsigned long elapsedPlaybackMilliseconds,
+                      unsigned long totalTrackMilliseconds) {
+  display.setFont(u8g2_font_b12_t_japanese1);
   display.setTextColor(SSD1306_WHITE);
-  display.setCursor(0, 0);
-  display.println(trackName);
+  display.renderScrollingText(trackTitle, display.titleScroll, 0, 5,
+                              oled0ScreenWidth - getPercentagePixelWidth(25));
   display.setFont(u8g2_font_5x7_mr);
-  display.println(elapsedPlaybackMiliseconds);
-  display.println(totalTrackMiliseconds);
+  display.println(millisecondsToMinutes(elapsedPlaybackMilliseconds) + " - " +
+                  millisecondsToMinutes(totalTrackMilliseconds));
 }
 
 void handlePlayingNow() {

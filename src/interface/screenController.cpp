@@ -84,7 +84,7 @@ void renderScreen() {
     break;
 
   case Screens::PLAYING_NOW:
-    renderPlayingNow("ありがとう", 300000, 500000);
+    renderPlayingNow("abcdef 漢字, かんじ, カンジ", 300000, 500000);
     break;
 
   case Screens::MAIN_MENU:
