@@ -1,9 +1,9 @@
 #include "screenController.h"
 
-#include "oled/oled.h"
-#include "screens/mainMenu/mainMenu.h"
-#include "screens/playingNow/playingNow.h"
-#include "screens/settings/settings.h"
+#include "hardware/oled/oled.h"
+#include "ui/screens/mainMenu/mainMenu.h"
+#include "ui/screens/playingNow/playingNow.h"
+#include "ui/screens/settings/settings.h"
 
 #include <Arduino.h>
 #include <cmath>

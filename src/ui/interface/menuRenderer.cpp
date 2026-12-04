@@ -1,6 +1,6 @@
 #include "menuRenderer.h"
 
-#include "oled/oled.h"
+#include "hardware/oled/oled.h"
 
 String getOptionValue(const MenuEntry &entry) {
   switch (entry.optionType) {

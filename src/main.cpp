@@ -1,22 +1,10 @@
-#include "oled/oled.h"
-#include "rotary/rotary.h"
-#include "interface/screenController.h"
-#include <Adafruit_GFX.h>
 #include <Arduino.h>
-
+#include "app/application.h"
 
 void setup() {
-  initializeOLED();
-  initializeRotaryEncoder();
-
-  Serial.begin(115200);
-  Serial.println("start");
-
-  display.println("initialized");
-  display.display();
+    applicationInitialize();
 }
 
 void loop() {
-  screenHandler();
-  renderScreen();
+    applicationUpdate();
 }

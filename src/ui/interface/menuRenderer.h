@@ -1,6 +1,6 @@
 #pragma once
-#include "display/display.h"
 #include "screenController.h"
+#include "ui/display/display.h"
 #include <Arduino.h>
 
 enum class OptionType { NONE, NUMERIC, STRING };

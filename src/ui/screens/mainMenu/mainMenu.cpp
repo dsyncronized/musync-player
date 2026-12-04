@@ -1,10 +1,10 @@
 #include "mainMenu.h"
 
 #include "HardwareSerial.h"
-#include "interface/menuRenderer.h"
-#include "interface/screenController.h"
-#include "oled/oled.h"
-#include "rotary/rotary.h"
+#include "hardware/oled/oled.h"
+#include "hardware/rotary/rotary.h"
+#include "ui/interface/menuRenderer.h"
+#include "ui/interface/screenController.h"
 
 #include <algorithm>
 #include <iterator>

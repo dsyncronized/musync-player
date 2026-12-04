@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "track/track.h"
+#include "library/track/track.h"
 
 void initDatabase();
 void createTables();

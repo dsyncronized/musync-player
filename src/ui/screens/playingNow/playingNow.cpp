@@ -1,9 +1,9 @@
 #include "playingNow.h"
 
-#include "interface/playingNowHelper.h"
-#include "interface/screenController.h"
-#include "oled/oled.h"
-#include "rotary/rotary.h"
+#include "ui/interface/playingNowHelper.h"
+#include "ui/interface/screenController.h"
+#include "hardware/oled/oled.h"
+#include "hardware/rotary/rotary.h"
 
 #include <Adafruit_SSD1306.h>
 
