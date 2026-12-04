@@ -18,6 +18,21 @@ String getOptionValue(const MenuEntry &entry) {
   }
 }
 
+void printHeader(String label) {
+  int indent = 0;
+  int spacing = 0;
+  uint16_t textHeight = getTextHeight();
+  uint16_t letterWidth = display.getTextWidth(" ");
+  Serial.println(spacing);
+
+  display.drawBitmap(indent, spacing, epd_bitmap_leftArrow, 5, 7,
+                     SSD1306_WHITE);
+  display.setCursor(letterWidth * 2, spacing);
+  display.setTextColor(SSD1306_WHITE);
+  display.print(label);
+  display.drawRect(0, textHeight - 1, oled0ScreenWidth, 1, SSD1306_WHITE);
+}
+
 void printMenu(const MenuEntry a[], int size) {
   int indent = getPercentagePixelWidth(menuIndent);
   int selectedIndent = getPercentagePixelWidth(menuIndent + highlightedIndent);

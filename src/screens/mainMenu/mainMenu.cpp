@@ -16,7 +16,10 @@ MenuEntry const mainMenu[] = {
 };
 const int mainMenuSize = std::size(mainMenu);
 
-void renderMainMenu() { printMenu(mainMenu, mainMenuSize); }
+void renderMainMenu() {
+  printHeader(headerLabel);
+  printMenu(mainMenu, mainMenuSize);
+}
 void initializeMainMenu() {
   currentScreen.selectedIndex = 0;
   currentScreen.firstVisibleIndex = 0;
