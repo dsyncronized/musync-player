@@ -1,22 +1,76 @@
 #include "playingNow.h"
 
-#include "ui/interface/playingNowHelper.h"
-#include "ui/interface/screenController.h"
 #include "hardware/oled/oled.h"
 #include "hardware/rotary/rotary.h"
+#include "settings/settings.h"
+#include "ui/interface/playingNowHelper.h"
+#include "ui/interface/screenController.h"
 
 #include <Adafruit_SSD1306.h>
+
+unsigned long volumeDisplayPeriodMillis = 500;
+
+int rectX = getPercentagePixelWidth(5);
+int rectY = getPercentagePixelHeight(25);
+int rectW = getPercentagePixelWidth(75);
+int rectH = getPercentagePixelHeight(50);
+
+int bitmapW = 12;
+int bitmapH = 12;
+int paddingX = 5;
+
+bool volumeIndicatorActive = false;
+unsigned long volumeIndicatorActivatedTime = 0;
+
+void renderVolumeIndicator(int volume) {
+  // indicator background
+  display.fillRect(rectX, rectY, rectW, rectH, SSD1306_WHITE);
+
+  // headphone glyph
+  display.drawBitmap(rectX + paddingX, rectY + (rectH - bitmapH) / 2,
+                     epd_bitmap_headphoneGlyph, bitmapW, bitmapH,
+                     SSD1306_BLACK);
+
+  // horizontal volume bar
+  int lineStartX = rectX + paddingX + bitmapW + paddingX;
+  int lineEndX = rectX + rectW - paddingX;
+  int availableWidth = lineEndX - lineStartX;
+  int barWidth = availableWidth * (constrain(volume, 0, 100) / 100.0f);
+  int barHeight = 4;
+  int barY = rectY + (rectH - barHeight) / 2;
+
+  if (barWidth > 0) {
+    display.fillRect(lineStartX, barY, barWidth, barHeight, SSD1306_BLACK);
+  }
+}
 
 void renderPlayingNow(String trackTitle,
                       unsigned long elapsedPlaybackMilliseconds,
                       unsigned long totalTrackMilliseconds) {
+
+  if (volumeIndicatorActive &&
+      millis() - volumeIndicatorActivatedTime < volumeDisplayPeriodMillis) {
+
+    renderVolumeIndicator(settings.volume);
+    display.display();
+    return;
+  }
+
+  volumeIndicatorActive = false;
+
   display.setFont(u8g2_font_b12_t_japanese1);
   display.setTextColor(SSD1306_WHITE);
-  display.renderScrollingText(trackTitle, display.titleScroll, 0, 5,
-                              oled0ScreenWidth - getPercentagePixelWidth(25));
+
+  display.renderScrollingText(trackTitle, display.titleScroll,
+                              getPercentagePixelWidth(10), 5,
+                              oled0ScreenWidth - getPercentagePixelWidth(11));
+
   display.setFont(u8g2_font_5x7_mr);
+
   display.println(millisecondsToMinutes(elapsedPlaybackMilliseconds) + " - " +
                   millisecondsToMinutes(totalTrackMilliseconds));
+
+  display.display();
 }
 
 void handlePlayingNow() {
@@ -39,5 +93,14 @@ void handlePlayingNow() {
   if (buttonTriplePress) {
     buttonTriplePress = false;
     // skip track
+  }
+
+  if (rotaryDelta != 0) {
+    settings.setVolume(settings.volume + (rotaryDelta * 5));
+    rotaryDelta = 0;
+
+    volumeIndicatorActive = true;
+    volumeIndicatorActivatedTime = millis();
+    screenRefresh = true;
   }
 }

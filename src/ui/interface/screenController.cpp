@@ -109,12 +109,12 @@ void renderScreen() {
   display.display();
 }
 
-int getPercentagePixelWidth(float percentage) {
-  return round((oled0ScreenWidth * percentage / 100));
+int getPercentagePixelWidth(float percentage, int areaWidth) {
+  return round((areaWidth * percentage / 100));
 }
 
-int getPercentagePixelHeight(float percentage) {
-  return round((oled0ScreenHeight * percentage / 100));
+int getPercentagePixelHeight(float percentage, int areaHeight) {
+  return round((areaHeight * percentage / 100));
 }
 
 uint16_t getTextHeight() {
