@@ -78,11 +78,13 @@ void renderScreen() {
   display.clearDisplay();
 
   switch (currentScreen.screen) {
-  case Screens::POWER_MENU:
+    case Screens::NONE:
+    break;
+
+    case Screens::POWER_MENU:
     display.clearDisplay();
     display.setCursor(0, 0);
     display.println("power menu");
-    display.display();
     break;
 
   case Screens::PLAYING_NOW:
