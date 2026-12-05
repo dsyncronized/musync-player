@@ -27,7 +27,7 @@ struct MenuEntry {
 };
 
 void printMenu(MenuEntry a[], int size);
-void printHeader(const String label);
+void printHeader(const char *label);
 
 const float menuIndent = 5;
 const float menuSpacing = 1;

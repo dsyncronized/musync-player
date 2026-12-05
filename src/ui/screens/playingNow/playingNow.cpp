@@ -7,6 +7,7 @@
 #include "ui/interface/screenController.h"
 
 #include <Adafruit_SSD1306.h>
+#include <cstdio>
 
 unsigned long volumeDisplayPeriodMillis = 500;
 
@@ -44,7 +45,7 @@ void renderVolumeIndicator(int volume) {
   }
 }
 
-void renderPlayingNow(String trackTitle,
+void renderPlayingNow(const char *trackTitle,
                       unsigned long elapsedPlaybackMilliseconds,
                       unsigned long totalTrackMilliseconds) {
 
@@ -52,7 +53,6 @@ void renderPlayingNow(String trackTitle,
       millis() - volumeIndicatorActivatedTime < volumeDisplayPeriodMillis) {
 
     renderVolumeIndicator(settings.volume);
-    display.display();
     return;
   }
 
@@ -67,10 +67,19 @@ void renderPlayingNow(String trackTitle,
 
   display.setFont(u8g2_font_5x7_mr);
 
-  display.println(millisecondsToMinutes(elapsedPlaybackMilliseconds) + " - " +
-                  millisecondsToMinutes(totalTrackMilliseconds));
+  constexpr size_t formattedTimeBufferSize = 16;
+  constexpr size_t playbackTimeLineBufferSize = 36;
+  char elapsedTimeBuffer[formattedTimeBufferSize];
+  char totalTimeBuffer[formattedTimeBufferSize];
+  char playbackTimeLine[playbackTimeLineBufferSize];
 
-  display.display();
+  formatMillisecondsToMinutes(elapsedPlaybackMilliseconds, elapsedTimeBuffer,
+                              sizeof(elapsedTimeBuffer));
+  formatMillisecondsToMinutes(totalTrackMilliseconds, totalTimeBuffer,
+                              sizeof(totalTimeBuffer));
+  snprintf(playbackTimeLine, sizeof(playbackTimeLine), "%s - %s",
+           elapsedTimeBuffer, totalTimeBuffer);
+  display.println(playbackTimeLine);
 }
 
 void handlePlayingNow() {

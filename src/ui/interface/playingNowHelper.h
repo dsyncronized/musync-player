@@ -1,4 +1,5 @@
 #pragma once
-#include <Arduino.h>
+#include <stddef.h>
 
-String millisecondsToMinutes(unsigned long elapsedPlaybackMilliseconds);
+void formatMillisecondsToMinutes(unsigned long elapsedPlaybackMilliseconds,
+                                 char *buffer, size_t bufferSize);

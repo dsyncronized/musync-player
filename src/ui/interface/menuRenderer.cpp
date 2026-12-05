@@ -2,24 +2,28 @@
 
 #include "hardware/oled/oled.h"
 
-String getOptionValue(const MenuEntry &entry) {
+#include <cstdio>
+
+void getOptionValue(const MenuEntry &entry, char *value, size_t valueSize) {
+  value[0] = '\0';
   switch (entry.optionType) {
   case OptionType::NUMERIC:
-    return String(entry.value);
+    snprintf(value, valueSize, "%d", entry.value);
+    return;
 
   case OptionType::STRING:
     if (entry.options != nullptr && entry.optionCount > 0 &&
         entry.selectedOption < entry.optionCount) {
-      return String(entry.options[entry.selectedOption]);
+      snprintf(value, valueSize, "%s", entry.options[entry.selectedOption]);
     }
-    return "";
+    return;
 
   default:
-    return "";
+    return;
   }
 }
 
-void printHeader(String label) {
+void printHeader(const char *label) {
   int indent = 0;
   int spacing = 0;
   uint16_t textHeight = getTextHeight();
@@ -65,20 +69,23 @@ void printMenu(MenuEntry a[], int size) {
     }
 
     if (focused) {
-      display.renderScrollingText(String(a[i].label), a[i].labelScroll, labelX,
+      display.renderScrollingText(a[i].label, a[i].labelScroll, labelX,
                                   y, oled0ScreenWidth - labelX);
     } else {
       display.setCursor(labelX, y);
       display.print(a[i].label);
     }
 
-    String value = getOptionValue(a[i]);
+    char value[32];
+    getOptionValue(a[i], value, sizeof(value));
 
-    if (value.length() > 0) {
+    if (value[0] != '\0') {
       if (focused && currentScreen.editingOption) {
-        value = "< " + value + " >";
+        char formattedValue[sizeof(value)];
+        snprintf(formattedValue, sizeof(formattedValue), "< %s >", value);
+        snprintf(value, sizeof(value), "%s", formattedValue);
       }
-      drawRightAligned(value.c_str(), y, 2);
+      drawRightAligned(value, y, 2);
     }
   }
 }

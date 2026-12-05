@@ -106,7 +106,7 @@ public:
 
   int16_t getFontAscent() { return u8.getFontAscent(); }
 
-  void renderScrollingText(const String &text, ScrollData &scroll, int16_t x,
+  void renderScrollingText(const char *text, ScrollData &scroll, int16_t x,
                            int16_t y, int16_t constraint = 0,
                            const uint16_t *scrollSpeed = nullptr) {
     static constexpr uint16_t defaultScrollInterval = 10;
@@ -118,7 +118,7 @@ public:
       constraint = width();
     }
 
-    int16_t textWidth = getTextWidth(text.c_str());
+    int16_t textWidth = getTextWidth(text);
     int16_t maxOffset = max(0, textWidth - constraint);
 
     // Reset when the text changes
@@ -182,7 +182,7 @@ public:
     textClipLeft = x;
     textClipRight = x + constraint;
     setCursor(x - scroll.offset, y);
-    print(text.c_str());
+    print(text);
     textClipEnabled = false;
 
     setCursor(x, y + getTextHeight() + 1);
