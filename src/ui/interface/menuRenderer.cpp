@@ -69,8 +69,8 @@ void printMenu(MenuEntry a[], int size) {
     }
 
     if (focused) {
-      display.renderScrollingText(a[i].label, a[i].labelScroll, labelX,
-                                  y, oled0ScreenWidth - labelX);
+      display.renderScrollingText(a[i].label, a[i].labelScroll, labelX, y,
+                                  oled0ScreenWidth - labelX);
     } else {
       display.setCursor(labelX, y);
       display.print(a[i].label);

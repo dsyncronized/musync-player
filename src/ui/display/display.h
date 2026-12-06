@@ -64,8 +64,7 @@ public:
     Adafruit_SSD1306::drawPixel(x, y, color);
   }
 
-  void drawFastHLine(int16_t x, int16_t y, int16_t w,
-                     uint16_t color) override {
+  void drawFastHLine(int16_t x, int16_t y, int16_t w, uint16_t color) override {
     if (textClipEnabled) {
       int32_t right = static_cast<int32_t>(x) + w;
       if (right <= textClipLeft || x >= textClipRight)
@@ -80,8 +79,7 @@ public:
     Adafruit_SSD1306::drawFastHLine(x, y, w, color);
   }
 
-  void drawFastVLine(int16_t x, int16_t y, int16_t h,
-                     uint16_t color) override {
+  void drawFastVLine(int16_t x, int16_t y, int16_t h, uint16_t color) override {
     if (textClipEnabled && (x < textClipLeft || x >= textClipRight))
       return;
     Adafruit_SSD1306::drawFastVLine(x, y, h, color);

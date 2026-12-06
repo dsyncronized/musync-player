@@ -47,7 +47,7 @@ void renderVolumeIndicator(int volume) {
 
 void renderPlayingNow(const char *trackTitle,
                       unsigned long elapsedPlaybackMilliseconds,
-                      unsigned long totalTrackMilliseconds) {
+                      unsigned long trackDurationMilliseconds) {
 
   if (volumeIndicatorActive &&
       millis() - volumeIndicatorActivatedTime < volumeDisplayPeriodMillis) {
@@ -75,7 +75,7 @@ void renderPlayingNow(const char *trackTitle,
 
   formatMillisecondsToMinutes(elapsedPlaybackMilliseconds, elapsedTimeBuffer,
                               sizeof(elapsedTimeBuffer));
-  formatMillisecondsToMinutes(totalTrackMilliseconds, totalTimeBuffer,
+  formatMillisecondsToMinutes(trackDurationMilliseconds, totalTimeBuffer,
                               sizeof(totalTimeBuffer));
   snprintf(playbackTimeLine, sizeof(playbackTimeLine), "%s - %s",
            elapsedTimeBuffer, totalTimeBuffer);

@@ -8,5 +8,5 @@ struct Playback {
 
 Playback playback;
 
-bool setCurrentTrack(int trackID);
+bool setCurrentTrack(int trackId);
 bool setPlaybackPlayingState(bool state);

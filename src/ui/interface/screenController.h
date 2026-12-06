@@ -39,5 +39,6 @@ void renderScreen();
 void pushScreen(Screens::Screen screen);
 void previousScreen();
 int getPercentagePixelWidth(float percentage, int areaWidth = oled0ScreenWidth);
-int getPercentagePixelHeight(float percentage, int areaHeight = oled0ScreenHeight);
+int getPercentagePixelHeight(float percentage,
+                             int areaHeight = oled0ScreenHeight);
 uint16_t getTextHeight();

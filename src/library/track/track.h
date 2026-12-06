@@ -4,10 +4,10 @@
 #include <cstdint>
 
 struct Track {
-    int trackId;
-    std::string title;
-    std::string album;
-    std::string artist;
-    uint32_t totalMilliseconds;
-    std::string path;
+  int trackId;
+  std::string title;
+  std::string artist;
+  std::string album;
+  uint32_t durationMilliseconds;
+  std::string path;
 };
