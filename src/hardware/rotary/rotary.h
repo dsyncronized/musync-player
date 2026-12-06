@@ -6,6 +6,6 @@ extern volatile bool buttonShortPress;
 extern volatile bool buttonLongPress;
 extern volatile bool buttonDoublePress;
 extern volatile bool buttonTriplePress;
-void initializeRotaryEncoder();
+bool initializeRotaryEncoder();
 void readEncoder();
 void readSwitch();

@@ -38,7 +38,7 @@ volatile bool waitingForDoublePress = false;
 
 TimerHandle_t doublePressTimerHandle;
 
-void initializeRotaryEncoder() {
+bool initializeRotaryEncoder() {
   pinMode(encoder0PinA, INPUT_PULLUP);
   pinMode(encoder0PinB, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(encoder0PinA), readEncoder, CHANGE);
@@ -53,6 +53,21 @@ void initializeRotaryEncoder() {
   doublePressTimerHandle =
       xTimerCreate("DoublePress", pdMS_TO_TICKS(doublePressTime), pdFALSE, NULL,
                    doublePressCallback);
+
+  if (buttonHoldTimerHandle == NULL || doublePressTimerHandle == NULL) {
+    Serial.println("Failed to create rotary encoder timers");
+
+    if (buttonHoldTimerHandle != NULL) {
+      xTimerDelete(buttonHoldTimerHandle, 0);
+      buttonHoldTimerHandle = NULL;
+    }
+    if (doublePressTimerHandle != NULL) {
+      xTimerDelete(doublePressTimerHandle, 0);
+      doublePressTimerHandle = NULL;
+    }
+    return false;
+  }
+  return true;
 }
 
 void readEncoder() {

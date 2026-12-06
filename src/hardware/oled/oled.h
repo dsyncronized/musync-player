@@ -9,5 +9,5 @@ constexpr uint8_t oled0ScreenHeight = 32;
 constexpr int8_t OLED_RESET = -1;
 
 extern Display display;
-void initializeOLED();
+bool initializeOLED();
 void drawRightAligned(const char *text, int y, int margin = 2);

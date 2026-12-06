@@ -1,4 +1,4 @@
 #pragma once
 
-void applicationInitialize();
+bool applicationInitialize();
 void applicationUpdate();

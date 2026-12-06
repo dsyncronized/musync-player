@@ -127,3 +127,44 @@ uint16_t getTextHeight() {
 
   return h;
 }
+
+void drawProgressScreen(int percentage, const char *message) {
+  display.clearDisplay();
+  int screenWidth = display.width();
+  int screenHeight = display.height();
+
+  // bar dimensions
+  int marginX = screenWidth * 0.10f;
+  int barWidth = screenWidth - (marginX * 2);
+  int barHeight = 4;
+
+  // Center the bar vertically
+  int barY = (screenHeight - barHeight - 10) / 2;
+
+  // draw bar outline
+  display.drawRect(marginX, barY, barWidth, barHeight, SSD1306_WHITE);
+
+  // calculate fill width
+  int fillWidth = (barWidth - 2) * (constrain(percentage, 0, 100) / 100.0f);
+
+  if (fillWidth > 0) {
+    display.fillRect(marginX + 1, barY + 1, fillWidth, barHeight - 2,
+                     SSD1306_WHITE);
+  }
+
+  // draw centered text underneath
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+
+  int16_t x1, y1;
+  uint16_t textWidth, textHeight;
+
+  display.getTextBounds(message, 0, 0, &x1, &y1, &textWidth, &textHeight);
+
+  int textX = (screenWidth - textWidth) / 2;
+  int textY = barY + barHeight + 4;
+
+  display.setCursor(textX, textY);
+  display.print(message);
+  display.display();
+}

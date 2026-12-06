@@ -41,4 +41,5 @@ void previousScreen();
 int getPercentagePixelWidth(float percentage, int areaWidth = oled0ScreenWidth);
 int getPercentagePixelHeight(float percentage,
                              int areaHeight = oled0ScreenHeight);
+void drawProgressScreen(int percentage, const char *message);
 uint16_t getTextHeight();
