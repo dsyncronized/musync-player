@@ -50,24 +50,23 @@ bool applicationInitialize() {
     drawProgressScreen(50, "Initializing microSD card");
   }
 
-  unsigned long sdTime =
-      measureProcessSpeed([&]() { sdInitialized = initializeSD(); });
-
-  Serial.printf("microSD card initialization took %lu ms\n",
-                sdTime / 1000);
-  if (!sdInitialized) {
-    drawProgressScreen(
-        50, "microSD card initialization failed!");
-    return false;
-  } else {
-    drawProgressScreen(75, "Initializing database");
-  }
+  //  unsigned long sdTime =
+  //      measureProcessSpeed([&]() { sdInitialized = initializeSD(); });
+  //
+  //  Serial.printf("microSD card initialization took %lu ms\n",
+  //                sdTime / 1000);
+  //  if (!sdInitialized) {
+  //    drawProgressScreen(
+  //        50, "microSD card initialization failed!");
+  //    return false;
+  //  } else {
+  //    drawProgressScreen(75, "Initializing database");
+  //  }
 
   unsigned long dbTime =
       measureProcessSpeed([&]() { dbInitialized = initializeDb(); });
 
-  Serial.printf("Database initialization took %lu ms\n",
-                rotaryTime / 1000);
+  Serial.printf("Database initialization took %lu ms\n", rotaryTime / 1000);
   if (!dbInitialized) {
     drawProgressScreen(75, "Database error!");
     return false;
@@ -78,6 +77,7 @@ bool applicationInitialize() {
 }
 
 void applicationUpdate() {
+  serviceEmulatorInput();
   screenHandler();
   renderScreen();
 }

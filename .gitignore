@@ -71,3 +71,4 @@ test/
 .ccls-cache/
 .ccls
 .clangd
+tools/.venv/

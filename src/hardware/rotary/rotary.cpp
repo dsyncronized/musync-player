@@ -39,6 +39,9 @@ volatile bool waitingForDoublePress = false;
 TimerHandle_t doublePressTimerHandle;
 
 bool initializeRotaryEncoder() {
+#ifdef UI_EMULATOR
+  return true;
+#else
   pinMode(encoder0PinA, INPUT_PULLUP);
   pinMode(encoder0PinB, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(encoder0PinA), readEncoder, CHANGE);
@@ -68,6 +71,31 @@ bool initializeRotaryEncoder() {
     return false;
   }
   return true;
+#endif
+}
+
+void serviceEmulatorInput() {
+#ifdef UI_EMULATOR
+  static char line[24];
+  static uint8_t length = 0;
+  while (Serial.available()) {
+    char c = static_cast<char>(Serial.read());
+    if (c != '\n' && c != '\r') {
+      if (length < sizeof(line) - 1) line[length++] = c;
+      continue;
+    }
+    line[length] = '\0';
+    if (line[0] == 'R') {
+      rotaryDelta = rotaryDelta + static_cast<int16_t>(atoi(line + 1));
+    } else if (line[0] == 'B') {
+      if (line[1] == 'S') buttonShortPress = true;
+      else if (line[1] == 'L') buttonLongPress = true;
+      else if (line[1] == 'D') buttonDoublePress = true;
+      else if (line[1] == 'T') buttonTriplePress = true;
+    }
+    length = 0;
+  }
+#endif
 }
 
 void readEncoder() {

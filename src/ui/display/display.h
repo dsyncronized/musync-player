@@ -1,6 +1,9 @@
 #pragma once
 #include <Adafruit_SSD1306.h>
 #include <U8g2_for_Adafruit_GFX.h>
+#ifdef UI_EMULATOR
+#include <Arduino.h>
+#endif
 
 class Display : public Adafruit_SSD1306 {
 private:
@@ -14,6 +17,19 @@ private:
 public:
   using Adafruit_GFX::setFont;
   using Adafruit_SSD1306::Adafruit_SSD1306;
+
+  void display() {
+#ifdef UI_EMULATOR
+    // Binary frame: sync, width, height, then the SSD1306 page buffer.
+    Serial.write(static_cast<uint8_t>(0xFF));
+    Serial.write(static_cast<uint8_t>(0x00));
+    Serial.write(static_cast<uint8_t>(width()));
+    Serial.write(static_cast<uint8_t>(height()));
+    Serial.write(getBuffer(), static_cast<size_t>(width()) * height() / 8);
+#else
+    Adafruit_SSD1306::display();
+#endif
+  }
 
   struct ScrollData {
     int16_t offset = 0;

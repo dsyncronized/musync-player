@@ -9,3 +9,4 @@ extern volatile bool buttonTriplePress;
 bool initializeRotaryEncoder();
 void readEncoder();
 void readSwitch();
+void serviceEmulatorInput();
