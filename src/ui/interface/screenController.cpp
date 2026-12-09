@@ -154,6 +154,7 @@ void drawProgressScreen(int percentage, const char *message) {
 
   // draw centered text underneath
   display.setTextSize(1);
+  display.setFont(u8g2_font_5x7_mr);
   display.setTextColor(SSD1306_WHITE);
 
   int16_t x1, y1;
