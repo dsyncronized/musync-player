@@ -63,9 +63,9 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
             elif event.type == pygame.KEYDOWN:
-                if event.key in (pygame.K_UP, pygame.K_RIGHT):
+                if event.key in (pygame.K_DOWN, pygame.K_RIGHT):
                     send("R1")
-                elif event.key in (pygame.K_DOWN, pygame.K_LEFT):
+                elif event.key in (pygame.K_UP, pygame.K_LEFT):
                     send("R-1")
                 elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
                     send("BS")
