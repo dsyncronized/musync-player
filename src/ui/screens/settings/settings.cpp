@@ -22,7 +22,12 @@ MenuEntry settingsMenu[] = {
 };
 const int settingsMenuSize = std::size(settingsMenu);
 
-void renderSettingsMenu() { printMenu(settingsMenu, settingsMenuSize); }
+constexpr int volumeMenuIndex = 1;
+
+void renderSettingsMenu() {
+  settingsMenu[volumeMenuIndex].value = settings.volume;
+  printMenu(settingsMenu, settingsMenuSize);
+}
 void initializeSettingsMenu() {
   currentScreen.selectedIndex = 0;
   currentScreen.firstVisibleIndex = 0;
@@ -58,12 +63,17 @@ void handleSettingsMenu() {
     if (currentScreen.editingOption) {
       MenuEntry &entry = settingsMenu[currentScreen.selectedIndex];
 
-      if (rotaryDelta > 0) {
-        for (int i = 0; i < rotaryDelta; i++)
-          incrementOption(entry);
+      if (currentScreen.selectedIndex == volumeMenuIndex) {
+        settings.setVolume(settings.volume + rotaryDelta * entry.increment);
+        entry.value = settings.volume;
       } else {
-        for (int i = 0; i > rotaryDelta; i--)
-          decrementOption(entry);
+        if (rotaryDelta > 0) {
+          for (int i = 0; i < rotaryDelta; i++)
+            incrementOption(entry);
+        } else {
+          for (int i = 0; i > rotaryDelta; i--)
+            decrementOption(entry);
+        }
       }
 
     } else {
