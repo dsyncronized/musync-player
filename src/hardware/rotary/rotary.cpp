@@ -8,35 +8,32 @@
 
 #include <Arduino.h>
 #include <cstdint>
-#include <freertos/FreeRTOS.h>
-#include <freertos/timers.h>
 #include <stdint.h>
-
-TimerHandle_t buttonHoldTimerHandle;
-void longPressCallback(TimerHandle_t timer);
-void doublePressCallback(TimerHandle_t timer);
 
 static unsigned long _lastIncReadTime = micros();
 static unsigned long _lastDecReadTime = micros();
 static unsigned long _pauseLength = 25000UL;
 static int _fastIncrement = 4;
+static constexpr unsigned long buttonDebounceMs = 25;
+static constexpr unsigned long longPressTimeMs = 250;
+static constexpr unsigned long multiPressTimeMs = 150;
+static bool switchRawState = HIGH;
+static bool switchStableState = HIGH;
+static unsigned long switchStateChangedAt = 0;
+static unsigned long buttonPressedAt = 0;
+static unsigned long lastButtonReleaseAt = 0;
+static bool longPressTriggered = false;
+static uint8_t pressCount = 0;
 
 volatile int16_t rotaryDelta = 0;
-int pressCount = 0;
 volatile bool buttonActive = false;
 
 volatile bool buttonLongPress = false;
 volatile bool buttonShortPress = false;
 volatile bool buttonTriplePress = false;
 
-static unsigned long longPressTime = 250;
-static unsigned long doublePressTime = 150;
-
-volatile bool longPressTriggered = false;
+static volatile bool waitingForDoublePress = false;
 volatile bool buttonDoublePress = false;
-volatile bool waitingForDoublePress = false;
-
-TimerHandle_t doublePressTimerHandle;
 
 bool initializeRotaryEncoder() {
 #ifdef UI_EMULATOR
@@ -48,28 +45,9 @@ bool initializeRotaryEncoder() {
   attachInterrupt(digitalPinToInterrupt(encoder0PinB), readEncoder, CHANGE);
 
   pinMode(encoder0Switch, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(encoder0Switch), readSwitch, CHANGE);
-
-  buttonHoldTimerHandle =
-      xTimerCreate("LongPress", pdMS_TO_TICKS(longPressTime), pdFALSE, NULL,
-                   longPressCallback);
-  doublePressTimerHandle =
-      xTimerCreate("DoublePress", pdMS_TO_TICKS(doublePressTime), pdFALSE, NULL,
-                   doublePressCallback);
-
-  if (buttonHoldTimerHandle == NULL || doublePressTimerHandle == NULL) {
-    Serial.println("Failed to create rotary encoder timers");
-
-    if (buttonHoldTimerHandle != NULL) {
-      xTimerDelete(buttonHoldTimerHandle, 0);
-      buttonHoldTimerHandle = NULL;
-    }
-    if (doublePressTimerHandle != NULL) {
-      xTimerDelete(doublePressTimerHandle, 0);
-      doublePressTimerHandle = NULL;
-    }
-    return false;
-  }
+  switchRawState = digitalRead(encoder0Switch);
+  switchStableState = switchRawState;
+  switchStateChangedAt = millis();
   return true;
 #endif
 }
@@ -131,60 +109,56 @@ void readEncoder() {
   }
 }
 
-void longPressCallback(TimerHandle_t) {
-  if (buttonActive && !longPressTriggered) {
+void serviceRotaryButton() {
+#ifdef UI_EMULATOR
+  return;
+#else
+  const unsigned long now = millis();
+  const bool rawState = digitalRead(encoder0Switch);
+
+  if (rawState != switchRawState) {
+    switchRawState = rawState;
+    switchStateChangedAt = now;
+  }
+
+  if (switchRawState != switchStableState &&
+      now - switchStateChangedAt >= buttonDebounceMs) {
+    switchStableState = switchRawState;
+
+    if (switchStableState == LOW) {
+      buttonActive = true;
+      buttonPressedAt = now;
+      longPressTriggered = false;
+      buttonLongPress = false;
+    } else {
+      buttonActive = false;
+      buttonLongPress = false;
+      if (!longPressTriggered) {
+        ++pressCount;
+        waitingForDoublePress = true;
+        lastButtonReleaseAt = now;
+      }
+      longPressTriggered = false;
+    }
+  }
+
+  if (buttonActive && !longPressTriggered &&
+      now - buttonPressedAt >= longPressTimeMs) {
     buttonLongPress = true;
     longPressTriggered = true;
   }
-}
 
-void doublePressCallback(TimerHandle_t) {
-  if (waitingForDoublePress) {
+  if (waitingForDoublePress && !buttonActive &&
+      now - lastButtonReleaseAt >= multiPressTimeMs) {
     if (pressCount == 1) {
       buttonShortPress = true;
     } else if (pressCount == 2) {
       buttonDoublePress = true;
-    } else if (pressCount == 3) {
+    } else if (pressCount >= 3) {
       buttonTriplePress = true;
     }
-
     pressCount = 0;
     waitingForDoublePress = false;
   }
-}
-
-void IRAM_ATTR readSwitch() {
-  BaseType_t higherPriorityTaskWoken = pdFALSE;
-
-  if (digitalRead(encoder0Switch) == LOW) {
-    if (!buttonActive) {
-      buttonActive = true;
-      buttonLongPress = false;
-      longPressTriggered = false;
-
-      if (waitingForDoublePress) {
-        xTimerStopFromISR(doublePressTimerHandle, &higherPriorityTaskWoken);
-      }
-
-      xTimerStartFromISR(buttonHoldTimerHandle, &higherPriorityTaskWoken);
-    }
-  } else {
-    if (buttonActive) {
-      if (!longPressTriggered) {
-        pressCount++;
-        waitingForDoublePress = true;
-        xTimerStopFromISR(doublePressTimerHandle, &higherPriorityTaskWoken);
-        xTimerStartFromISR(doublePressTimerHandle, &higherPriorityTaskWoken);
-      }
-
-      buttonActive = false;
-      buttonLongPress = false;
-      longPressTriggered = false;
-      xTimerStopFromISR(buttonHoldTimerHandle, &higherPriorityTaskWoken);
-    }
-  }
-
-  if (higherPriorityTaskWoken) {
-    portYIELD_FROM_ISR();
-  }
+#endif
 }

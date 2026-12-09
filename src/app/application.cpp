@@ -78,6 +78,7 @@ bool applicationInitialize() {
 
 void applicationUpdate() {
   serviceEmulatorInput();
+  serviceRotaryButton();
   screenHandler();
   renderScreen();
 }
